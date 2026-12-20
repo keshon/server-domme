@@ -248,10 +248,13 @@ at all.
 
 ## Formatting & CI
 
+Read the [review gates](review.md) before approving a change.
+
 **[enforced: golangci]** Code is gofmt-clean and `go vet`-clean, and
-`.golangci.yml` passes with zero findings — the set is kept deliberately
-curated so a finding always means something. `internal/conventions` runs as
-part of the same `go test ./...`.
+`.golangci.yml` passes with zero unexcluded findings. Static-analysis exceptions
+for existing context debt match individual source statements. Remove each
+exception when its associated lifetime is fixed.
+ `internal/conventions` runs as part of `go test ./...`.
 
 **The baseline is currently empty.** Every ratcheted rule holds everywhere, so
 a violation is a real regression rather than a number creeping up. It got there
@@ -279,8 +282,8 @@ CONVENTIONS_UPDATE=1 go test ./internal/conventions/
 
 On Windows, `conventions.bat` runs the checks and prints the scorecard, and
 `conventions.bat accept` does the line above. `build.cmd check` runs vet, build,
-optional lint and race tests.
-Use `build.cmd fmt` to inspect formatting; `check.bat` forwards to `build.cmd check`.
+lint and race tests.
+Use `build.cmd fmt` to inspect formatting.
 
 An update run **always fails**, on purpose: it skips the ratchet, so a green
 exit would mean one stray environment variable — a shell profile, a CI block,
@@ -354,7 +357,7 @@ registers the command catalog locally and exits before loading runtime
 configuration or connecting to Discord.
 
 Run `go test -race ./...` and `golangci-lint run ./...` for code changes.
-`build.cmd check` runs vet, build, optional lint and race tests on Windows;
+`build.cmd check` runs vet, build, lint and race tests on Windows;
 inspect its output if an optional tool is absent. `build.cmd fmt` lists
 formatting changes. See [local helpers](running.md#local-helpers).
 Documentation changes should run the existing convention checks and the affected generator/permission tests.

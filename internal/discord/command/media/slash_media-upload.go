@@ -127,7 +127,7 @@ func sanitizeCategory(cat string) string {
 func saveUploadedFile(att adapter.Attachment, guildID, category string) error {
 	resp, err := http.Get(att.URL)
 	if err != nil {
-		return fmt.Errorf("media: download attachment: `%v`", err)
+		return fmt.Errorf("media: download attachment: `%w`", err)
 	}
 	defer resp.Body.Close()
 
@@ -137,18 +137,18 @@ func saveUploadedFile(att adapter.Attachment, guildID, category string) error {
 
 	dir := filepath.Join("assets", "media", guildID, category)
 	if err := os.MkdirAll(dir, 0755); err != nil {
-		return fmt.Errorf("media: create dir: `%v`", err)
+		return fmt.Errorf("media: create dir: `%w`", err)
 	}
 
 	destPath := filepath.Join(dir, att.Name)
 	out, err := os.Create(destPath)
 	if err != nil {
-		return fmt.Errorf("media: create file: `%v`", err)
+		return fmt.Errorf("media: create file: `%w`", err)
 	}
 	defer out.Close()
 
 	if _, err := io.Copy(out, resp.Body); err != nil {
-		return fmt.Errorf("media: write file: `%v`", err)
+		return fmt.Errorf("media: write file: `%w`", err)
 	}
 
 	return nil
