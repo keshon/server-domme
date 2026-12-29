@@ -134,7 +134,8 @@ results when its lifetime has an owner. Framework and stdlib callbacks are fine.
 For every resource, goroutine, and mutable value, a reader must be able to say who
 creates it, who mutates it, and who closes or stops it.
 
-- The creator owns cleanup. The caller defers `Close`/`Stop` right after construction.
+- The creator owns cleanup until ownership transfers. After successful
+  construction the receiving caller schedules `Close` or `Stop` immediately.
 - One owner mutates a value. Do not share one mutable pointer, map, or slice between
   components; pass values, copy at the boundary, or give one type sole control.
 - A mutex lives in the struct with the data it guards, with a comment saying so.
@@ -217,7 +218,28 @@ string constant for schemas. Never build a deeply nested literal on one line.
 - Use domain words. Avoid empty names: `data`, `info`, `result`, `item`, `handle`,
   `process`, `do`, `manager` - unless that is truly what the thing is.
 - No stutter: `sync.Client`, not `sync.SyncClient`. No type in the name
-  (`userStruct`, `nameString`).
+  (`userStruct`, `nameString`). After a package rename, recheck identifiers for
+  new stutter; a type that read well in the old package may now repeat its name.
+- Name by the decision or responsibility, not by the value's type or the file's
+  mechanism: `tool_args.go`, not `args.go`; `permissionResource`, not
+  `toolResource`; `restoreSelections`, not `restoreRun` when that is what it does.
+  A file name that needs an umbrella word (`args`, `state`, `capabilities`) to
+  cover unrelated helpers is a signal to name the real responsibility or
+  reconsider the split.
+- Do not use a participle or boolean-sounding name for a count or a state:
+  `mutationCount`, not `mutatingSucceeded`.
+- Do not let a type/interface and a field in a related layer share a name for
+  different concepts. Name each by its role: `PathResolver` interface,
+  `ChangedPaths` field.
+- Keep validation beside the effect it protects. Extract it when another caller
+  needs it or it has a contract worth naming on its own.
+- When a struct grows past a screen, group fields by purpose with blank lines and
+  a short heading comment. Keep the struct flat unless a nested config earns its
+  name; grouping is usually enough.
+- Keep concrete product or tool names out of generic loops. A shared pipeline
+  should ask for a capability, not switch on `name == "write_file"` or
+  `name == "delegate_task"`. Use a small optional interface or a structured
+  result owned by the tool.
 
 ## 9. Comments
 
@@ -303,5 +325,7 @@ understand why it exists (validation, ordering, cancellation, persistence format
 resource limits). Run `gofmt`, `go vet`, and affected tests; add `-race` when
 concurrency changed. Keep the diff focused.
 
-For a change review, apply the [review gates](../../../docs/review.md).
-Run the repository linter and report the checks actually completed.
+Use the Go version and dependencies declared by the affected module. Consult
+the repository's AGENTS.md for local checks, review requirements and exceptions.
+Run the configured linter where present. Report the checks actually completed
+and any limitations.
